@@ -19,14 +19,21 @@ export function HpBar({ remaining, max, animate = false }: { remaining: number; 
   return (
     <div className={`hp ${animate && done ? 'hit' : ''}`}>
       <div className="hp-label">
-        <span>HP</span>
+        <span className="hp-tag">HP</span>
         <span>
-          <strong>{num(shown)}</strong> / {num(max)}
+          <strong>{num(shown)}</strong>
+          <span className="hp-max"> / {num(max)}</span>
         </span>
       </div>
-      <div className="hp-track" role="progressbar" aria-valuenow={remaining} aria-valuemin={0} aria-valuemax={max}>
-        <div className={`hp-fill ${level}`} style={{ width: `${pct}%` }} />
+      <div className="hp-frame">
+        <div className="hp-track" role="progressbar" aria-valuenow={remaining} aria-valuemin={0} aria-valuemax={max}>
+          <div className={`hp-fill ${level}`} style={{ width: `${pct}%` }}>
+            <span className="hp-shine" />
+          </div>
+          <span className="hp-ticks" />
+        </div>
       </div>
+      <div className="hp-pct">{Math.ceil(pct)}%</div>
     </div>
   )
 }
