@@ -29,7 +29,11 @@ export function Top() {
             {dateLabel(boss.start_date)}〜{dateLabel(boss.end_date)}
           </span>
         </div>
-        {boss.image_url && <img src={boss.image_url} alt={boss.name} className="boss-image" />}
+        {boss.image_url && (
+          <div className="boss-image-wrap">
+            <img src={boss.image_url} alt={boss.name} className="boss-image" />
+          </div>
+        )}
         <h1 className="boss-name">{boss.name}</h1>
         <HpBar remaining={boss.remaining_hp} max={boss.max_hp} animate />
         {defeated ? (
