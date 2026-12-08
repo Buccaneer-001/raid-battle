@@ -48,8 +48,8 @@ npm run dev
 
 ## Cloudflare での公開
 
-Cloudflare の Workers & Pages から、このGitHubリポジトリを接続して作成します。
+Cloudflare の「Workers & Pages」→「Create application」→ GitHub からこのリポジトリを選んで作成します（設定は `wrangler.jsonc`）。
 
 - ビルドコマンド：`npm run build`
-- 出力ディレクトリ：`dist`
-- 環境変数：`VITE_SUPABASE_URL`、`VITE_SUPABASE_PUBLISHABLE_KEY`
+- デプロイコマンド：`npx wrangler deploy`
+- Supabase の URL と publishable key は `.env.production` に入っています（公開してよい値のみ）
