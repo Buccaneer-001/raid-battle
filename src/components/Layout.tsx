@@ -1,12 +1,15 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { APP_NAME } from '../config'
+import { IconChest, IconCrown, IconScroll, IconSword } from './icons'
 
 export function Layout() {
   return (
     <div className="app">
       <header className="header">
         <NavLink to="/" className="title">
-          <span className="wheel" aria-hidden>☸</span> {APP_NAME}
+          <span className="orn" aria-hidden>◆</span>
+          {APP_NAME}
+          <span className="orn" aria-hidden>◆</span>
         </NavLink>
       </header>
       <main className="main">
@@ -14,16 +17,16 @@ export function Layout() {
       </main>
       <nav className="tabs">
         <NavLink to="/" end>
-          <span aria-hidden>🐉</span>ボス
+          <IconSword />ボス
         </NavLink>
         <NavLink to="/ranking">
-          <span aria-hidden>👑</span>ランキング
+          <IconCrown />ランキング
         </NavLink>
         <NavLink to="/me">
-          <span aria-hidden>📜</span>マイページ
+          <IconScroll />マイページ
         </NavLink>
         <NavLink to="/rewards">
-          <span aria-hidden>🎁</span>報酬
+          <IconChest />報酬
         </NavLink>
       </nav>
     </div>

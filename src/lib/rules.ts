@@ -5,12 +5,12 @@ export type Element = '火' | '水' | '土' | '風' | '光' | '闇'
 export const ELEMENTS: Element[] = ['火', '水', '土', '風', '光', '闇']
 
 export const ELEMENT_COLORS: Record<Element, string> = {
-  火: '#d9412b',
-  水: '#2b7bd9',
-  土: '#9a6b35',
-  風: '#2f9e5b',
-  光: '#d4a514',
-  闇: '#7a3fb0',
+  火: '#a8452a',
+  水: '#3f6b85',
+  土: '#7a5a34',
+  風: '#4f7a4f',
+  光: '#a8862e',
+  闇: '#5d3f72',
 }
 
 // 1プレイ報酬（ダメージ報酬）：上から順に判定
