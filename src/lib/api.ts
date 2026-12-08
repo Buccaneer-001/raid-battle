@@ -15,6 +15,7 @@ export type BossStatus = {
   defeated_at: string | null
   last_attack_name: string | null
   last_attack_damage: number | null
+  image_url: string | null
 }
 
 export type BossListItem = {

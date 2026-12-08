@@ -40,6 +40,7 @@ create table if not exists public.bosses (
   is_active  boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table public.bosses add column if not exists image_url text;
 -- 同時に「開催中」にできるボスは1体だけ
 create unique index if not exists bosses_one_active on public.bosses (is_active) where is_active;
 
@@ -98,12 +99,16 @@ create policy staff_all on public.damage_records for all to authenticated using 
 -- -------------------------------------------------------------
 
 -- ボスの状態（総ダメージ・残りHP・ラストアタック）
+drop function if exists public.current_boss();
+drop function if exists public.boss_status(bigint);
+drop function if exists public._boss_status(bigint);
 create or replace function public._boss_status(p_boss_id bigint)
 returns table (
   boss_id bigint, name text, element text, max_hp int,
   start_date date, end_date date, is_active boolean,
   total_damage bigint, remaining_hp bigint, players_count bigint,
-  defeated_at timestamptz, last_attack_name text, last_attack_damage int
+  defeated_at timestamptz, last_attack_name text, last_attack_damage int,
+  image_url text
 )
 language sql stable security definer set search_path = public
 as $$
@@ -122,7 +127,8 @@ as $$
          coalesce((select sum(damage) from damage_records where boss_id = b.id), 0)::bigint,
          greatest(b.max_hp - coalesce((select sum(damage) from damage_records where boss_id = b.id), 0), 0)::bigint,
          (select count(distinct player_id) from damage_records where boss_id = b.id),
-         (select created_at from la), (select pname from la), (select damage from la)
+         (select created_at from la), (select pname from la), (select damage from la),
+         b.image_url
   from b;
 $$;
 
@@ -144,7 +150,8 @@ returns table (
   boss_id bigint, name text, element text, max_hp int,
   start_date date, end_date date, is_active boolean,
   total_damage bigint, remaining_hp bigint, players_count bigint,
-  defeated_at timestamptz, last_attack_name text, last_attack_damage int
+  defeated_at timestamptz, last_attack_name text, last_attack_damage int,
+  image_url text
 )
 language sql stable security definer set search_path = public
 as $$
@@ -158,7 +165,8 @@ returns table (
   boss_id bigint, name text, element text, max_hp int,
   start_date date, end_date date, is_active boolean,
   total_damage bigint, remaining_hp bigint, players_count bigint,
-  defeated_at timestamptz, last_attack_name text, last_attack_damage int
+  defeated_at timestamptz, last_attack_name text, last_attack_damage int,
+  image_url text
 )
 language sql stable security definer set search_path = public
 as $$ select * from _boss_status(p_boss_id); $$;
@@ -314,6 +322,23 @@ begin
   update bosses set is_active = true where id = p_boss_id;
 end;
 $$;
+
+-- -------------------------------------------------------------
+-- ボス画像の保存場所（誰でも見られる。アップロードはスタッフだけ）
+-- -------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('boss-images', 'boss-images', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do nothing;
+
+drop policy if exists boss_images_staff_insert on storage.objects;
+drop policy if exists boss_images_staff_update on storage.objects;
+drop policy if exists boss_images_staff_delete on storage.objects;
+create policy boss_images_staff_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'boss-images' and public.is_staff());
+create policy boss_images_staff_update on storage.objects for update to authenticated
+  using (bucket_id = 'boss-images' and public.is_staff());
+create policy boss_images_staff_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'boss-images' and public.is_staff());
 
 -- -------------------------------------------------------------
 -- 関数の実行権限

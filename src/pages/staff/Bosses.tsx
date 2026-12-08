@@ -6,7 +6,7 @@ import { ELEMENTS, type Element } from '../../lib/rules'
 import { dateLabel, num, todayTokyo } from '../../lib/format'
 import { errorMessage } from '../../lib/supabase'
 
-type Form = { name: string; element: Element; max_hp: string; start_date: string; end_date: string }
+type Form = { name: string; element: Element; max_hp: string; start_date: string; end_date: string; image_url: string | null }
 
 function plusDays(d: string, n: number) {
   const t = new Date(d + 'T00:00:00')
@@ -14,7 +14,7 @@ function plusDays(d: string, n: number) {
   return new Intl.DateTimeFormat('sv-SE').format(t)
 }
 
-const empty = (): Form => ({ name: '', element: '火', max_hp: '12000', start_date: todayTokyo(), end_date: plusDays(todayTokyo(), 30) })
+const empty = (): Form => ({ name: '', element: '火', max_hp: '12000', start_date: todayTokyo(), end_date: plusDays(todayTokyo(), 30), image_url: null })
 
 export function Bosses() {
   const bosses = useAsync(() => staffApi.bosses(), [])
@@ -56,7 +56,7 @@ export function Bosses() {
       <ul className="list">
         {bosses.data!.map((b) => (
           <li key={b.id} className={b.is_active ? 'active-row' : ''}>
-            <ElementBadge element={b.element} />
+            {b.image_url ? <img src={b.image_url} alt="" className="thumb" /> : <ElementBadge element={b.element} />}
             <span className="grow">
               <strong>{b.name}</strong>
               <span className="muted small">
@@ -83,10 +83,26 @@ export function Bosses() {
 
 function BossForm({ boss, onDone }: { boss: Boss | null; onDone: () => void }) {
   const [f, setF] = useState<Form>(
-    boss ? { name: boss.name, element: boss.element, max_hp: String(boss.max_hp), start_date: boss.start_date, end_date: boss.end_date } : empty(),
+    boss
+      ? { name: boss.name, element: boss.element, max_hp: String(boss.max_hp), start_date: boss.start_date, end_date: boss.end_date, image_url: boss.image_url }
+      : empty(),
   )
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  async function pickImage(file: File | undefined) {
+    if (!file) return
+    setUploading(true)
+    setMsg(null)
+    try {
+      const url = await staffApi.uploadBossImage(file)
+      setF((prev) => ({ ...prev, image_url: url }))
+    } catch (err) {
+      setMsg(errorMessage(err))
+    } finally {
+      setUploading(false)
+    }
+  }
   const set = (k: keyof Form) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 
   async function submit(e: FormEvent) {
@@ -96,7 +112,7 @@ function BossForm({ boss, onDone }: { boss: Boss | null; onDone: () => void }) {
     if (f.end_date < f.start_date) return setMsg('終了日は開始日より後にしてください')
     setBusy(true)
     try {
-      const data = { name: f.name.trim(), element: f.element, max_hp: hp, start_date: f.start_date, end_date: f.end_date }
+      const data = { name: f.name.trim(), element: f.element, max_hp: hp, start_date: f.start_date, end_date: f.end_date, image_url: f.image_url }
       if (boss) await staffApi.updateBoss(boss.id, data)
       else await staffApi.createBoss(data)
       onDone()
@@ -126,6 +142,21 @@ function BossForm({ boss, onDone }: { boss: Boss | null; onDone: () => void }) {
           ボスの名前
           <input className="input" value={f.name} onChange={set('name')} required maxLength={30} />
         </label>
+        <div className="image-field">
+          <span>ボスの画像</span>
+          {f.image_url ? <img src={f.image_url} alt="" className="boss-image" /> : <p className="muted small">画像なし</p>}
+          <div className="row">
+            <label className="btn ghost small">
+              {uploading ? 'アップロード中…' : f.image_url ? '画像を変える' : '画像を選ぶ'}
+              <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => pickImage(e.target.files?.[0])} />
+            </label>
+            {f.image_url && (
+              <button type="button" className="btn ghost small" onClick={() => setF({ ...f, image_url: null })}>
+                画像を外す
+              </button>
+            )}
+          </div>
+        </div>
         <label>
           属性
           <select className="input" value={f.element} onChange={set('element')}>
@@ -153,7 +184,7 @@ function BossForm({ boss, onDone }: { boss: Boss | null; onDone: () => void }) {
         </div>
         {msg && <p className="error-text">{msg}</p>}
         <div className="row">
-          <button className="btn" disabled={busy}>保存</button>
+          <button className="btn" disabled={busy || uploading}>保存</button>
           <button type="button" className="btn ghost" onClick={onDone}>やめる</button>
         </div>
         {boss && (

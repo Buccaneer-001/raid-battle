@@ -9,6 +9,7 @@ export type Boss = {
   start_date: string
   end_date: string
   is_active: boolean
+  image_url: string | null
 }
 export type Player = { id: string; name: string; created_at: string; locked_until: string | null }
 export type DamageRecord = {
@@ -28,10 +29,17 @@ function check<T>(r: { data: unknown; error: unknown }): T {
 
 export const staffApi = {
   bosses: async () =>
-    check<Boss[]>(await supabase.from('bosses').select('id,name,element,max_hp,start_date,end_date,is_active').order('start_date', { ascending: false }).order('id', { ascending: false })),
+    check<Boss[]>(await supabase.from('bosses').select('id,name,element,max_hp,start_date,end_date,is_active,image_url').order('start_date', { ascending: false }).order('id', { ascending: false })),
   createBoss: async (b: Omit<Boss, 'id' | 'is_active'>) => check(await supabase.from('bosses').insert(b).select().single()),
   updateBoss: async (id: number, b: Partial<Omit<Boss, 'id' | 'is_active'>>) => check(await supabase.from('bosses').update(b).eq('id', id).select()),
   deleteBoss: async (id: number) => check(await supabase.from('bosses').delete().eq('id', id).select()),
+  uploadBossImage: async (file: File) => {
+    const blob = await shrinkImage(file)
+    const path = `${crypto.randomUUID()}.webp`
+    const up = await supabase.storage.from('boss-images').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000' })
+    if (up.error) throw up.error
+    return supabase.storage.from('boss-images').getPublicUrl(path).data.publicUrl
+  },
   setActive: async (id: number) => check(await supabase.rpc('staff_set_active_boss', { p_boss_id: id })),
 
   players: async (q: string) => {
@@ -58,4 +66,17 @@ export const staffApi = {
   updateRecord: async (id: number, r: { damage?: number; played_on?: string }) =>
     check(await supabase.from('damage_records').update(r).eq('id', id).select()),
   deleteRecord: async (id: number) => check(await supabase.from('damage_records').delete().eq('id', id).select()),
+}
+
+// スマホで重くならないよう、長辺1200pxのWebPに縮小する
+async function shrinkImage(file: File, maxSize = 1200): Promise<Blob> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  return await new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('画像を読み込めませんでした'))), 'image/webp', 0.85),
+  )
 }
