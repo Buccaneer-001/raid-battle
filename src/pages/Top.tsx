@@ -90,7 +90,7 @@ export function Top() {
 // 「地下組織"灰の手"-魔剣の死神-」のようにハイフンで囲んだ部分があれば、
 // 前を小さな肩書き、ハイフンの中を大きな名前として2段で表示する
 function BossName({ name }: { name: string }) {
-  const m = name.match(/^(.+?)\s*[-－‐―]\s*(.+?)\s*[-－‐―]?\s*$/)
+  const m = name.match(/^(.+?)\s*[-－‐‑–—―−]\s*(.+?)\s*[-－‐‑–—―−]?\s*$/)
   if (!m) return <h1 className="boss-name">{name}</h1>
   return (
     <h1 className="boss-name">
