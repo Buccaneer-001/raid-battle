@@ -173,6 +173,9 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
   filter: blur(6px);
 }
 .boss-image-wrap .boss-image { position: relative; }
+.boss-epithet {
+  display: block; font-size: 0.95rem; letter-spacing: 0.2em; color: var(--gold-light); margin-bottom: 0.2rem;
+}
 .boss.defeated .boss-name { text-decoration: line-through; text-decoration-color: var(--rust); }
 .boss.defeated .boss-image { filter: grayscale(0.85) brightness(0.7); }
 

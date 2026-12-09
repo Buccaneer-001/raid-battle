@@ -34,7 +34,7 @@ export function Top() {
             <img src={boss.image_url} alt={boss.name} className="boss-image" />
           </div>
         )}
-        <h1 className="boss-name">{boss.name}</h1>
+        <BossName name={boss.name} />
         <HpBar remaining={boss.remaining_hp} max={boss.max_hp} animate />
         {defeated ? (
           <div className="banner">
@@ -85,5 +85,18 @@ export function Top() {
         </p>
       </section>
     </>
+  )
+}
+
+// 「地下組織"灰の手"-魔剣の死神-」のようにハイフンで囲んだ部分があれば、
+// 前を小さな肩書き、ハイフンの中を大きな名前として2段で表示する
+function BossName({ name }: { name: string }) {
+  const m = name.match(/^(.+?)\s*[-－‐―]\s*(.+?)\s*[-－‐―]?\s*$/)
+  if (!m) return <h1 className="boss-name">{name}</h1>
+  return (
+    <h1 className="boss-name">
+      <span className="boss-epithet">{m[1]}</span>
+      {m[2]}
+    </h1>
   )
 }
