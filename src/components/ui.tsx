@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ELEMENT_COLORS, type Element } from '../lib/rules'
 import { num } from '../lib/format'
+import { Crest, EndCap, OrnamentDefs } from './HpOrnaments'
 
 export function ElementBadge({ element }: { element: Element }) {
   return (
@@ -26,6 +27,11 @@ export function HpBar({ remaining, max, animate = false }: { remaining: number; 
         </span>
       </div>
       <div className="hp-frame">
+        <OrnamentDefs />
+        <Crest position="top" />
+        <Crest position="bottom" />
+        <EndCap side="left" />
+        <EndCap side="right" />
         <div className="hp-track" role="progressbar" aria-valuenow={remaining} aria-valuemin={0} aria-valuemax={max}>
           <div className={`hp-fill ${level}`} style={{ width: `${pct}%` }}>
             <span className="hp-shine" />
