@@ -22,18 +22,17 @@ export function Top() {
 
   return (
     <>
-      <section className={`card boss ${defeated ? 'defeated' : ''}`}>
+      {boss.image_url && (
+        <div className={`boss-bg ${defeated ? 'defeated' : ''}`} style={{ backgroundImage: `url(${boss.image_url})` }} role="img" aria-label={boss.name} />
+      )}
+      <section className={`card boss ${boss.image_url ? 'hero' : ''} ${defeated ? 'defeated' : ''}`}>
         <div className="boss-head">
           <ElementBadge element={boss.element} />
           <span className="muted small">
             {dateLabel(boss.start_date)}〜{dateLabel(boss.end_date)}
           </span>
         </div>
-        {boss.image_url && (
-          <div className="boss-image-wrap">
-            <img src={boss.image_url} alt={boss.name} className="boss-image" />
-          </div>
-        )}
+        {boss.image_url && <div className="hero-spacer" />}
         <BossName name={boss.name} />
         <HpBar remaining={boss.remaining_hp} max={boss.max_hp} animate />
         {defeated ? (

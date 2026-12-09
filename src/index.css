@@ -352,3 +352,33 @@ code { background: rgb(43 31 20 / 0.08); padding: 0.1rem 0.3rem; }
 .image-field .boss-image { background: #1b1612; }
 .image-field .btn { flex: 0 0 auto; cursor: pointer; }
 .table .reward-tag { display: block; margin-left: auto; }
+
+/* ===== ボス画像を画面いっぱいの背景にする ===== */
+.boss-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: 64% top; background-repeat: no-repeat;
+}
+.boss-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(12 9 7 / 0.55) 0, rgb(12 9 7 / 0) 22%, rgb(12 9 7 / 0) 42%, rgb(12 9 7 / 0.82) 66%, #120e0b 92%);
+}
+.boss-bg.defeated { filter: grayscale(0.85) brightness(0.7); }
+.app:has(.boss-bg) .header { background: linear-gradient(180deg, rgb(18 14 11 / 0.9), rgb(18 14 11 / 0.35)); box-shadow: 0 1px 0 rgb(201 162 74 / 0.25); backdrop-filter: blur(2px); }
+.app:has(.boss-bg) .tabs { background: linear-gradient(0deg, #120e0b, rgb(26 20 16 / 0.92)); }
+.main > :not(.boss-bg) { position: relative; z-index: 1; }
+/* 最初の画面にボス名・HP・総ダメージ・参加人数がすべて収まるように、下に寄せる */
+.boss.hero {
+  background: none; box-shadow: none; padding: 0.2rem 0.2rem 0.4rem;
+  min-height: calc(100svh - 52px - 66px - 1.6rem);
+  display: flex; flex-direction: column;
+}
+.boss.hero::after, .boss.hero::before { display: none; }
+.boss.hero .hero-spacer { flex: 1; min-height: 40px; }
+.boss.hero .boss-head { padding-right: 0; }
+.boss.hero .boss-name { margin: 0 0 0.1rem; font-size: 2.3rem; text-shadow: 0 2px 4px #000, 0 0 24px rgb(0 0 0 / 0.9), 0 0 18px rgb(230 170 90 / 0.25); }
+.boss.hero .boss-epithet { text-shadow: 0 1px 3px #000; }
+.boss.hero .hp { margin-top: 0.2rem; }
+.boss.hero .hp-pct { margin-top: 0.05rem; }
+.boss.hero > p.center { order: 10; margin: 0.4rem 0 0; font-size: 0.85rem; }
+.boss.hero .stats { margin-top: 0.3rem; }
+.boss.hero .stats div { background: rgb(12 9 7 / 0.45); }
