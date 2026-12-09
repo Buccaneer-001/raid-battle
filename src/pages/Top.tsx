@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAsync } from '../lib/useAsync'
+import { BossBackdrop } from '../components/BossBackdrop'
 import { ElementBadge, ErrorBox, HpBar, Loading } from '../components/ui'
 import { dateLabel, daysLeft, num } from '../lib/format'
 import { isZorome } from '../lib/rules'
@@ -23,7 +24,7 @@ export function Top() {
   return (
     <>
       {boss.image_url && (
-        <div className={`boss-bg ${defeated ? 'defeated' : ''}`} style={{ backgroundImage: `url(${boss.image_url})` }} role="img" aria-label={boss.name} />
+        <BossBackdrop url={boss.image_url} defeated={defeated} label={boss.name} />
       )}
       <section className={`card boss ${boss.image_url ? 'hero' : ''} ${defeated ? 'defeated' : ''}`}>
         <div className="boss-head">

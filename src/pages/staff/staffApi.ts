@@ -68,8 +68,8 @@ export const staffApi = {
   deleteRecord: async (id: number) => check(await supabase.from('damage_records').delete().eq('id', id).select()),
 }
 
-// スマホで重くならないよう、長辺1200pxのWebPに縮小する
-async function shrinkImage(file: File, maxSize = 1200): Promise<Blob> {
+// スマホで重くならないよう、長辺2000pxのWebPに縮小する（拡大表示しても粗くならない大きさ）
+async function shrinkImage(file: File, maxSize = 2000): Promise<Blob> {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')

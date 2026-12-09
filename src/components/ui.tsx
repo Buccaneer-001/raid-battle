@@ -39,7 +39,7 @@ export function HpBar({ remaining, max, animate = false }: { remaining: number; 
           <span className="hp-ticks" />
         </div>
       </div>
-      <div className="hp-pct">{Math.ceil(pct)}%</div>
+      <div className="hp-pct">残り{Math.ceil(pct)}%</div>
     </div>
   )
 }

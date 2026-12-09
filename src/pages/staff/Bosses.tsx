@@ -5,6 +5,7 @@ import { ElementBadge, ErrorBox, Loading } from '../../components/ui'
 import { ELEMENTS, type Element } from '../../lib/rules'
 import { dateLabel, num, todayTokyo } from '../../lib/format'
 import { errorMessage } from '../../lib/supabase'
+import { FramingEditor } from './FramingEditor'
 
 type Form = { name: string; element: Element; max_hp: string; start_date: string; end_date: string; image_url: string | null }
 
@@ -144,7 +145,11 @@ function BossForm({ boss, onDone }: { boss: Boss | null; onDone: () => void }) {
         </label>
         <div className="image-field">
           <span>ボスの画像</span>
-          {f.image_url ? <img src={f.image_url} alt="" className="boss-image" /> : <p className="muted small">画像なし</p>}
+          {f.image_url ? (
+            <FramingEditor url={f.image_url} onChange={(url) => setF((prev) => ({ ...prev, image_url: url }))} />
+          ) : (
+            <p className="muted small">画像なし</p>
+          )}
           <div className="row">
             <label className="btn ghost small">
               {uploading ? 'アップロード中…' : f.image_url ? '画像を変える' : '画像を選ぶ'}
