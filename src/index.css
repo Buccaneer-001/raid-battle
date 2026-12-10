@@ -432,3 +432,6 @@ code { background: rgb(43 31 20 / 0.08); padding: 0.1rem 0.3rem; }
 .player-row { flex-wrap: wrap; }
 .player-row .pno { font-size: 1.1rem; }
 .player-row .row-actions { width: 100%; display: flex; gap: 0.4rem; justify-content: flex-end; }
+.export-sub { margin-top: 0.6rem; }
+.linklike { background: none; border: 0; padding: 0 0.15rem; font: inherit; color: var(--rust-dark); text-decoration: underline; cursor: pointer; }
+.linklike:disabled { opacity: 0.5; cursor: default; }
