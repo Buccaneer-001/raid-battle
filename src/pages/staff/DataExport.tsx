@@ -1,94 +1,113 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { staffApi } from './staffApi'
 import { errorMessage } from '../../lib/supabase'
-import { todayTokyo } from '../../lib/format'
-import { DRIVE_FOLDER_NAME, driveEnabled, getDriveToken, preloadGoogle, saveCsvAsSheet } from '../../lib/googleDrive'
+import { num, todayTokyo } from '../../lib/format'
 
 type Kind = 'players' | 'records'
+type Cell = string | number
 const LABEL: Record<Kind, string> = { players: 'プレイヤー一覧', records: 'ダメージ記録' }
 
-// プレイヤーとダメージ記録を出力する。
-// Googleドライブに保存（スプレッドシートになる）か、CSVファイルをダウンロード。
+// プレイヤー一覧・ダメージ記録を、スマホの画面でそのまま表で見る。CSVでも保存できる。
 export function DataExport() {
-  const [busy, setBusy] = useState<string | null>(null)
-  const [msg, setMsg] = useState<{ ok: boolean; text: string; link?: string } | null>(null)
+  const [kind, setKind] = useState<Kind | null>(null)
+  const [data, setData] = useState<{ rows: Cell[][]; count: number } | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [sort, setSort] = useState<{ col: number; desc: boolean } | null>(null)
+  const [q, setQ] = useState('')
 
-  useEffect(() => {
-    preloadGoogle().catch(() => {})
-  }, [])
-
-  async function run(kind: Kind, to: 'drive' | 'download') {
-    // ログイン画面はクリック直後に開く必要があるので、データ取得より先に頼んでおく
-    const tokenP = to === 'drive' ? getDriveToken() : null
-    tokenP?.catch(() => {})
-    setBusy(`${kind}-${to}`)
-    setMsg(null)
+  async function show(k: Kind) {
+    if (kind === k) {
+      setKind(null)
+      setData(null)
+      return
+    }
+    setKind(k)
+    setData(null)
+    setSort(null)
+    setQ('')
+    setError(null)
+    setLoading(true)
     try {
-      const { rows, count } = await build(kind)
-      const csv = toCsv(rows)
-      if (to === 'drive') {
-        const link = await saveCsvAsSheet(await tokenP!, `${LABEL[kind]} ${nowTokyo()}`, csv)
-        setMsg({ ok: true, text: `${LABEL[kind]}（${count}件）をGoogleドライブの「${DRIVE_FOLDER_NAME}」フォルダに保存しました`, link })
-      } else {
-        download(`${kind === 'players' ? 'players' : 'damage_records'}_${todayTokyo()}.csv`, '﻿' + csv)
-        setMsg({ ok: true, text: `${LABEL[kind]}（${count}件）をダウンロードしました` })
-      }
+      setData(await build(k))
     } catch (e) {
-      setMsg({ ok: false, text: errorMessage(e) })
+      setError(errorMessage(e))
     } finally {
-      setBusy(null)
+      setLoading(false)
     }
   }
 
-  const btn = (kind: Kind, to: 'drive' | 'download', text: string, cls: string) => (
-    <button className={cls} disabled={!!busy} onClick={() => run(kind, to)}>
-      {busy === `${kind}-${to}` ? '作成中…' : text}
-    </button>
-  )
+  const head = data?.rows[0] ?? []
+  let body = data?.rows.slice(1) ?? []
+  const f = q.trim().toLowerCase()
+  if (f) body = body.filter((r) => r.some((c) => String(c).toLowerCase().includes(f)))
+  if (sort) {
+    body = [...body].sort((a, b) => {
+      const x = a[sort.col]
+      const y = b[sort.col]
+      const d = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ja')
+      return sort.desc ? -d : d
+    })
+  }
+  const tapHead = (i: number) =>
+    setSort((s) => (s?.col === i ? (s.desc ? { col: i, desc: false } : null) : { col: i, desc: typeof body[0]?.[i] === 'number' }))
 
   return (
     <section className="card">
-      <h2>データ出力</h2>
-      {driveEnabled ? (
+      <h2>データ一覧</h2>
+      <div className="export-buttons">
+        {(['players', 'records'] as Kind[]).map((k) => (
+          <button key={k} className={kind === k ? 'btn' : 'btn ghost'} onClick={() => show(k)}>
+            {LABEL[k]}
+          </button>
+        ))}
+      </div>
+      {loading && <p className="muted">読み込み中…</p>}
+      {error && <p className="error-text">{error}</p>}
+      {kind && data && (
         <>
-          <p className="muted small">
-            Googleドライブの「{DRIVE_FOLDER_NAME}」フォルダに、スプレッドシートとして保存します。初回はお店のGoogleアカウントでログインしてください。
-          </p>
-          <div className="export-buttons">
-            {btn('players', 'drive', 'プレイヤー一覧をドライブに保存', 'btn')}
-            {btn('records', 'drive', 'ダメージ記録をドライブに保存', 'btn')}
+          <div className="data-tools">
+            <input className="input" placeholder="この表の中を検索" value={q} onChange={(e) => setQ(e.target.value)} />
+            <span className="muted small">{body.length}件</span>
+          </div>
+          <p className="muted small">見出しを押すと並べ替えできます。表は横にスクロールできます。</p>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  {head.map((h, i) => (
+                    <th key={i} onClick={() => tapHead(i)}>
+                      {h}
+                      {sort?.col === i ? (sort.desc ? ' ▼' : ' ▲') : ''}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {body.map((r, i) => (
+                  <tr key={i}>
+                    {r.map((c, j) => (
+                      <td key={j} className={typeof c === 'number' ? 'num' : ''}>
+                        {typeof c === 'number' && !String(head[j]).includes('番号') ? num(c) : c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           <p className="muted small export-sub">
-            CSVファイルでほしい時：{btn('players', 'download', 'プレイヤー一覧', 'linklike')}／{btn('records', 'download', 'ダメージ記録', 'linklike')}
+            <button className="linklike" onClick={() => download(`${kind === 'players' ? 'players' : 'damage_records'}_${todayTokyo()}.csv`, '\uFEFF' + toCsv(data.rows))}>
+              この表をCSVで保存
+            </button>
           </p>
         </>
-      ) : (
-        <>
-          <p className="muted small">スプレッドシート用のCSVファイルをダウンロードします。Googleスプレッドシートでは「ファイル」→「インポート」→「アップロード」で開けます。</p>
-          <div className="export-buttons">
-            {btn('players', 'download', 'プレイヤー一覧', 'btn')}
-            {btn('records', 'download', 'ダメージ記録（全件）', 'btn')}
-          </div>
-        </>
-      )}
-      {msg && (
-        <p className={msg.ok ? 'success' : 'error-text'}>
-          {msg.text}
-          {msg.link && (
-            <>
-              {' '}
-              <a href={msg.link} target="_blank" rel="noreferrer">
-                開く
-              </a>
-            </>
-          )}
-        </p>
       )}
     </section>
   )
 }
 
-async function build(kind: Kind): Promise<{ rows: (string | number)[][]; count: number }> {
+async function build(kind: Kind): Promise<{ rows: Cell[][]; count: number }> {
   const [players, records, bosses] = await Promise.all([staffApi.allPlayers(), staffApi.allRecords(), staffApi.bosses()])
   if (kind === 'players') {
     // ボスごとの合計も列にする（古いボスから順に）
@@ -136,10 +155,9 @@ async function build(kind: Kind): Promise<{ rows: (string | number)[][]; count: 
 const tokyo = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600 * 1000).toISOString()
 const tokyoDate = (iso: string) => tokyo(iso).slice(0, 10)
 const tokyoDateTime = (iso: string) => tokyo(iso).slice(0, 16).replace('T', ' ')
-const nowTokyo = () => tokyoDateTime(new Date().toISOString())
 
-function toCsv(rows: (string | number)[][]): string {
-  const cell = (v: string | number) => {
+function toCsv(rows: Cell[][]): string {
+  const cell = (v: Cell) => {
     const s = String(v)
     // 先頭が = + - @ の文字はスプレッドシートで数式として動かないように ' を付ける
     const safe = typeof v === 'string' && /^[=+\-@]/.test(s) ? `'${s}` : s
