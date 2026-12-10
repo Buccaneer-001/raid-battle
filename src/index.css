@@ -340,6 +340,11 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .error-text { color: var(--rust-dark); font-size: 0.85rem; margin: 0; font-weight: 700; }
 .success { background: rgb(95 122 74 / 0.25); color: #dbe7cc; border: 1px solid var(--moss); padding: 0.6rem 0.8rem; margin: 0; }
 .player-name { font-family: var(--display); font-size: 1.9rem; letter-spacing: 0.08em; }
+.player-no { margin: -0.2rem 0 0.6rem; letter-spacing: 0.08em; }
+.player-no strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin: 0 0.2rem; }
+.player-no .muted { display: block; }
+.pid { display: inline-block; min-width: 3.2em; margin-right: 0.4rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.export-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 code { background: rgb(43 31 20 / 0.08); padding: 0.1rem 0.3rem; }
 
 /* 暗い背景の上に直接出る文字 */

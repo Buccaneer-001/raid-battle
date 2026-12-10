@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { staffApi, type Player } from './staffApi'
 import { dateLabel } from '../../lib/format'
 import { errorMessage } from '../../lib/supabase'
+import { DataExport } from './DataExport'
 
 export function Players() {
   const [q, setQ] = useState('')
@@ -41,16 +42,17 @@ export function Players() {
   }
 
   return (
+    <>
     <section className="card">
       <h2>プレイヤー管理</h2>
-      <input className="input" placeholder="プレイヤーネームで検索" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="input" placeholder="プレイヤーIDかネームで検索" value={q} onChange={(e) => setQ(e.target.value)} />
       {msg && <p className={msg.ok ? 'success' : 'error-text'}>{msg.text}</p>}
       <ul className="list">
         {players.map((p) => (
           <li key={p.id}>
             <span className="grow">
               <strong>{p.name}</strong>
-              <span className="muted small">登録 {dateLabel(p.created_at.slice(0, 10))}</span>
+              <span className="muted small">ID {p.player_no}・登録 {dateLabel(p.created_at.slice(0, 10))}</span>
             </span>
             <button className="btn ghost small" onClick={() => rename(p)}>名前変更</button>
             <button className="btn ghost small" onClick={() => resetPin(p)}>あいことば</button>
@@ -60,5 +62,7 @@ export function Players() {
         {players.length === 0 && <li className="muted">該当するプレイヤーがいません</li>}
       </ul>
     </section>
+    <DataExport />
+    </>
   )
 }

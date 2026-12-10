@@ -16,7 +16,10 @@ export function Records() {
   if (bosses.loading && !bosses.data) return <Loading />
   if (bosses.error) return <ErrorBox message={bosses.error} onRetry={bosses.reload} />
 
-  const rows = (records.data ?? []).filter((r) => !filter || r.players?.name.toLowerCase().includes(filter.toLowerCase()))
+  const f = filter.trim().toLowerCase()
+  const rows = (records.data ?? []).filter(
+    (r) => !f || r.players?.name.toLowerCase().includes(f) || String(r.players?.player_no) === f.replace(/^(id|#)\s*/, ''),
+  )
 
   return (
     <section className="card">
@@ -30,7 +33,7 @@ export function Records() {
             </option>
           ))}
         </select>
-        <input className="input" placeholder="名前で絞り込み" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className="input" placeholder="IDか名前で絞り込み" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
       {records.error && <ErrorBox message={records.error} onRetry={records.reload} />}
       <ul className="list">
@@ -40,7 +43,7 @@ export function Records() {
           ) : (
             <li key={r.id}>
               <span className="muted small">{dateLabel(r.played_on)}</span>
-              <span className="grow">{r.players?.name}</span>
+              <span className="grow"><span><span className="pid">ID {r.players?.player_no}</span>{r.players?.name}</span></span>
               <strong>{num(r.damage)}</strong>
               <button className="btn ghost small" onClick={() => setEditing(r.id)}>
                 修正

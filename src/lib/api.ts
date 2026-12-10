@@ -38,6 +38,7 @@ export type RankingRow = {
 export type Attack = { player_name: string; damage: number; played_on: string; created_at: string }
 
 export type Me = {
+  player_no: number
   name: string
   created_at: string
   total_damage: number

@@ -35,6 +35,12 @@ function MyPage({ token }: { token: string }) {
       <section className="card">
         <p className="muted small">プレイヤー</p>
         <h1 className="player-name">{m.name}</h1>
+        {m.player_no != null && (
+          <p className="player-no">
+            プレイヤーID <strong>{m.player_no}</strong>
+            <span className="muted small">（お店でダメージを入れてもらう時に伝えてください）</span>
+          </p>
+        )}
         <dl className="stats">
           <div>
             <dt>通算ダメージ</dt>

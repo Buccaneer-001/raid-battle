@@ -84,11 +84,11 @@ export function DamageInput() {
         <h2>ダメージ入力</h2>
         {!player ? (
           <>
-            <input className="input" placeholder="プレイヤーネームで検索" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input" placeholder="プレイヤーIDかネームで検索" value={q} onChange={(e) => setQ(e.target.value)} />
             <ul className="list pick">
               {players.map((p) => (
                 <li key={p.id}>
-                  <button onClick={() => { setPlayer(p); setMsg(null) }}>{p.name}</button>
+                  <button onClick={() => { setPlayer(p); setMsg(null) }}><span className="pid">ID {p.player_no}</span>{p.name}</button>
                 </li>
               ))}
               {players.length === 0 && <li className="muted">該当するプレイヤーがいません</li>}
@@ -98,7 +98,7 @@ export function DamageInput() {
           <form className="form" onSubmit={submit}>
             <div className="picked">
               <span>
-                プレイヤー：<strong>{player.name}</strong>
+                プレイヤー：<span className="pid">ID {player.player_no}</span><strong>{player.name}</strong>
               </span>
               <button type="button" className="btn ghost small" onClick={() => setPlayer(null)}>
                 変更
@@ -137,7 +137,7 @@ export function DamageInput() {
             {recent.data.map((r) => (
               <li key={r.id}>
                 <span className="muted small">{dateLabel(r.played_on)}</span>
-                <span className="grow">{r.players?.name}</span>
+                <span className="grow"><span><span className="pid">ID {r.players?.player_no}</span>{r.players?.name}</span></span>
                 <strong>{num(r.damage)}</strong>
               </li>
             ))}

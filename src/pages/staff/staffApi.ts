@@ -11,7 +11,7 @@ export type Boss = {
   is_active: boolean
   image_url: string | null
 }
-export type Player = { id: string; name: string; created_at: string; locked_until: string | null }
+export type Player = { id: string; player_no: number; name: string; created_at: string; locked_until: string | null }
 export type DamageRecord = {
   id: number
   boss_id: number
@@ -19,7 +19,16 @@ export type DamageRecord = {
   damage: number
   played_on: string
   created_at: string
-  players: { name: string } | null
+  players: { name: string; player_no: number } | null
+}
+
+async function fetchAll<T>(table: string, columns: string, order: string): Promise<T[]> {
+  const out: T[] = []
+  for (let from = 0; ; from += 1000) {
+    const rows = check<T[]>(await supabase.from(table).select(columns).order(order).range(from, from + 999))
+    out.push(...rows)
+    if (rows.length < 1000) return out
+  }
 }
 
 function check<T>(r: { data: unknown; error: unknown }): T {
@@ -42,20 +51,38 @@ export const staffApi = {
   },
   setActive: async (id: number) => check(await supabase.rpc('staff_set_active_boss', { p_boss_id: id })),
 
+  // 数字だけならプレイヤーIDでも探す（名前に数字が入っている人も一緒に出る）
   players: async (q: string) => {
-    let query = supabase.from('players').select('id,name,created_at,locked_until').order('name').limit(50)
-    if (q.trim()) query = query.ilike('name', `%${q.trim().replace(/[%_]/g, (c) => '\\' + c)}%`)
-    return check<Player[]>(await query)
+    const t = q.trim().replace(/^(id|ＩＤ|no\.?|#)\s*/i, '')
+    let query = supabase.from('players').select('id,player_no,name,created_at,locked_until').order('player_no').limit(50)
+    if (/^[0-9０-９]+$/.test(t)) {
+      const n = Number(t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)))
+      query = query.or(`player_no.eq.${n},name.ilike.*${n}*`)
+    } else if (t) {
+      query = query.ilike('name', `%${t.replace(/[%_\\]/g, (c) => '\\' + c)}%`)
+    }
+    const rows = check<Player[]>(await query)
+    // IDがぴったり一致する人を先頭に
+    return /^\d+$/.test(t) ? rows.sort((a, b) => Number(b.player_no === Number(t)) - Number(a.player_no === Number(t))) : rows
   },
   renamePlayer: async (id: string, name: string) => check(await supabase.from('players').update({ name }).eq('id', id).select()),
   deletePlayer: async (id: string) => check(await supabase.from('players').delete().eq('id', id).select()),
   resetPin: async (id: string, pin: string) => check(await supabase.rpc('staff_reset_pin', { p_player_id: id, p_pin: pin })),
 
+  // スプレッドシート出力用：全件を1000件ずつ取ってくる
+  allPlayers: () => fetchAll<{ id: string; player_no: number; name: string; created_at: string }>('players', 'id,player_no,name,created_at', 'player_no'),
+  allRecords: () =>
+    fetchAll<{ id: number; boss_id: number; player_id: string; damage: number; played_on: string; created_at: string }>(
+      'damage_records',
+      'id,boss_id,player_id,damage,played_on,created_at',
+      'id',
+    ),
+
   records: async (bossId: number, limit = 200) =>
     check<DamageRecord[]>(
       await supabase
         .from('damage_records')
-        .select('id,boss_id,player_id,damage,played_on,created_at,players(name)')
+        .select('id,boss_id,player_id,damage,played_on,created_at,players(name,player_no)')
         .eq('boss_id', bossId)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })

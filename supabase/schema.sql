@@ -22,6 +22,24 @@ create table if not exists public.players (
 );
 create unique index if not exists players_name_key on public.players (lower(name));
 
+-- プレイヤーID（登録順に 1, 2, 3 …）。既にいるプレイヤーには登録が早い順に番号をふる
+alter table public.players add column if not exists player_no bigint;
+create sequence if not exists public.players_no_seq owned by public.players.player_no;
+update public.players p set player_no = t.no
+from (
+  select id, (select coalesce(max(player_no), 0) from public.players) + row_number() over (order by created_at, id) as no
+  from public.players where player_no is null
+) t
+where p.id = t.id;
+-- 次に発行する番号（削除された人の番号は使い回さない）
+select setval('public.players_no_seq', greatest(
+  (select coalesce(max(player_no), 0) + 1 from public.players),
+  (select last_value + case when is_called then 1 else 0 end from public.players_no_seq)
+), false);
+alter table public.players alter column player_no set default nextval('public.players_no_seq');
+alter table public.players alter column player_no set not null;
+create unique index if not exists players_no_key on public.players (player_no);
+
 -- ログイン状態（スマホに保存する合言葉の代わりのトークン）
 create table if not exists public.player_sessions (
   token      uuid primary key default gen_random_uuid(),
@@ -263,6 +281,7 @@ begin
   select player_id into v_pid from player_sessions where token = p_token;
   if v_pid is null then return null; end if;
   select json_build_object(
+    'player_no', p.player_no,
     'name', p.name,
     'created_at', p.created_at,
     'total_damage', coalesce((select sum(damage) from damage_records where player_id = p.id), 0),
