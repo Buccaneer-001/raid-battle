@@ -32,7 +32,7 @@ export function DataExport() {
           stat.set(r.player_id, s)
         }
         const rows = [
-          ['プレイヤーID', 'プレイヤーネーム', '登録日', '通算ダメージ', 'プレイ回数', '最高ダメージ', '最後にプレイした日', ...bossCols.map((b) => `${b.name}（合計）`)],
+          ['番号', 'プレイヤーネーム', '登録日', '通算ダメージ', 'プレイ回数', '最高ダメージ', '最後にプレイした日', ...bossCols.map((b) => `${b.name}（合計）`)],
           ...players.map((p) => {
             const s = stat.get(p.id)
             return [
@@ -51,7 +51,7 @@ export function DataExport() {
         setMsg({ ok: true, text: `プレイヤー ${players.length} 人分を出力しました` })
       } else {
         const rows = [
-          ['記録番号', 'プレイ日', 'ボス', 'プレイヤーID', 'プレイヤーネーム', 'ダメージ', '入力日時'],
+          ['記録番号', 'プレイ日', 'ボス', 'プレイヤー番号', 'プレイヤーネーム', 'ダメージ', '入力日時'],
           ...records.map((r) => {
             const p = playerById.get(r.player_id)
             return [r.id, r.played_on, bossName.get(r.boss_id) ?? '', p?.player_no ?? '', p?.name ?? '', r.damage, tokyoDateTime(r.created_at)]

@@ -33,14 +33,14 @@ function MyPage({ token }: { token: string }) {
   return (
     <>
       <section className="card">
+        {m.player_no != null && (
+          <div className="my-no">
+            <span className="my-no-num">{m.player_no}</span>
+            <span className="my-no-note">お店ではこの番号を伝えてください</span>
+          </div>
+        )}
         <p className="muted small">プレイヤー</p>
         <h1 className="player-name">{m.name}</h1>
-        {m.player_no != null && (
-          <p className="player-no">
-            プレイヤーID <strong>{m.player_no}</strong>
-            <span className="muted small">（お店でダメージを入れてもらう時に伝えてください）</span>
-          </p>
-        )}
         <dl className="stats">
           <div>
             <dt>通算ダメージ</dt>

@@ -340,10 +340,19 @@ h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg
 .error-text { color: var(--rust-dark); font-size: 0.85rem; margin: 0; font-weight: 700; }
 .success { background: rgb(95 122 74 / 0.25); color: #dbe7cc; border: 1px solid var(--moss); padding: 0.6rem 0.8rem; margin: 0; }
 .player-name { font-family: var(--display); font-size: 1.9rem; letter-spacing: 0.08em; }
-.player-no { margin: -0.2rem 0 0.6rem; letter-spacing: 0.08em; }
-.player-no strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin: 0 0.2rem; }
-.player-no .muted { display: block; }
-.pid { display: inline-block; min-width: 3.2em; margin-right: 0.4rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.pno {
+  display: inline-block; min-width: 2.4em; margin-right: 0.5rem; padding: 0.05rem 0.4rem; text-align: center;
+  font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  color: var(--cream); background: var(--rust-dark); border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+/* マイページの番号（お店で伝える番号を大きく） */
+.my-no {
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0.2rem 0 0.9rem; padding: 0.6rem 0.5rem 0.7rem;
+  border: 1px solid var(--parchment-edge); border-radius: 4px;
+  background: linear-gradient(180deg, rgb(255 250 235 / 0.5), rgb(140 95 45 / 0.08));
+}
+.my-no-num { font-family: var(--display); font-size: 3.4rem; line-height: 1.1; color: var(--rust-dark); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.my-no-note { font-size: 0.8rem; color: var(--ink-soft); letter-spacing: 0.06em; }
 .export-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 code { background: rgb(43 31 20 / 0.08); padding: 0.1rem 0.3rem; }
 
@@ -418,3 +427,8 @@ code { background: rgb(43 31 20 / 0.08); padding: 0.1rem 0.3rem; }
 .framing-zoom input { flex: 1; accent-color: var(--rust); }
 .framing-zoom .num { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .framing-nudge { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+
+/* スタッフ：プレイヤー一覧（番号・名前の下にボタン） */
+.player-row { flex-wrap: wrap; }
+.player-row .pno { font-size: 1.1rem; }
+.player-row .row-actions { width: 100%; display: flex; gap: 0.4rem; justify-content: flex-end; }

@@ -45,18 +45,21 @@ export function Players() {
     <>
     <section className="card">
       <h2>プレイヤー管理</h2>
-      <input className="input" placeholder="プレイヤーIDかネームで検索" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="input" inputMode="numeric" placeholder="番号で検索（名前でも探せます）" value={q} onChange={(e) => setQ(e.target.value)} />
       {msg && <p className={msg.ok ? 'success' : 'error-text'}>{msg.text}</p>}
       <ul className="list">
         {players.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="player-row">
+            <span className="pno">{p.player_no}</span>
             <span className="grow">
               <strong>{p.name}</strong>
-              <span className="muted small">ID {p.player_no}・登録 {dateLabel(p.created_at.slice(0, 10))}</span>
+              <span className="muted small">登録 {dateLabel(p.created_at.slice(0, 10))}</span>
             </span>
-            <button className="btn ghost small" onClick={() => rename(p)}>名前変更</button>
-            <button className="btn ghost small" onClick={() => resetPin(p)}>あいことば</button>
-            <button className="btn danger small" onClick={() => remove(p)}>削除</button>
+            <span className="row-actions">
+              <button className="btn ghost small" onClick={() => rename(p)}>名前変更</button>
+              <button className="btn ghost small" onClick={() => resetPin(p)}>あいことば</button>
+              <button className="btn danger small" onClick={() => remove(p)}>削除</button>
+            </span>
           </li>
         ))}
         {players.length === 0 && <li className="muted">該当するプレイヤーがいません</li>}

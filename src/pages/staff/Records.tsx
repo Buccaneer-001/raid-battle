@@ -33,7 +33,7 @@ export function Records() {
             </option>
           ))}
         </select>
-        <input className="input" placeholder="IDか名前で絞り込み" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className="input" placeholder="番号か名前で絞り込み" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
       {records.error && <ErrorBox message={records.error} onRetry={records.reload} />}
       <ul className="list">
@@ -43,7 +43,7 @@ export function Records() {
           ) : (
             <li key={r.id}>
               <span className="muted small">{dateLabel(r.played_on)}</span>
-              <span className="grow"><span><span className="pid">ID {r.players?.player_no}</span>{r.players?.name}</span></span>
+              <span className="grow"><span><span className="pno">{r.players?.player_no}</span>{r.players?.name}</span></span>
               <strong>{num(r.damage)}</strong>
               <button className="btn ghost small" onClick={() => setEditing(r.id)}>
                 修正
